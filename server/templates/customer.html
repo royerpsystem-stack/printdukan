@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<div class="c"><h2>{{ shop.name }}</h2>
+{% if not online %}<p class="e">Printer abhi band hai. Dukandar ko batayein.</p>
+{% elif not options or not can_pay %}<p class="e">Dukaan ki setting abhi poori nahi hai.</p>
+{% else %}<p class="e">{{ err }}</p>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+Document (PDF / JPG / PNG)<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+Paper aur colour<select name="option">{% for p,m,r in options %}<option value="{{p}}|{{m}}">{{p}} · {{ 'Black & White' if m=='bw' else 'Colour' }} · ₹{{ '%.2f'|format(r/100) }}/page</option>{% endfor %}</select>
+Copies<input type="number" name="copies" value="1" min="1" max="100" required>
+<button>Rate dekhein</button></form>{% endif %}</div>{% endblock %}

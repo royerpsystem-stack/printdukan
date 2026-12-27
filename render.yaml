@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: print-dukaan
+    runtime: python
+    plan: free          # test ke liye. Asli dukaan: paid plan + disk, warna data mit jata hai
+    rootDir: server
+    buildCommand: pip install -r requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT --trusted-proxy='*' --trusted-proxy-headers=x-forwarded-proto app:app
+    envVars:
+      - key: ADMIN_CODE
+        sync: false
+      - key: DEMO
+        value: "1"      # asli payment se pehle hata dein

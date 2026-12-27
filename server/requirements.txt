@@ -1,0 +1,6 @@
+flask
+pypdf
+pillow
+qrcode[pil]
+requests
+waitress

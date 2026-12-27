@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}<div class="c"><h2>{{ shop.name }}</h2>
+<p>{{ job.filename }}<br>{{ job.pages }} page × {{ job.copies }} copy · {{ job.paper }} · {{ 'Black & White' if job.mode=='bw' else 'Colour' }}</p>
+<h2>₹{{ '%.2f'|format(job.amount/100) }}</h2><p class="e">{{ err }}</p>
+{% if job.status in ('draft','pending') %}
+ {% if job.order_id %}<button id="pay">Pay karein</button>
+ <form id="v" method="post" action="/job/{{ job.id }}/verify"><input type="hidden" name="csrf" value="{{ csrf }}">
+ <input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form>
+ <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+ <script>
+ document.getElementById("pay").onclick=()=>new Razorpay({key:{{ shop.rzp_key|tojson }},order_id:{{ job.order_id|tojson }},name:{{ shop.name|tojson }},
+ handler:r=>{const f=document.getElementById("v");f.razorpay_payment_id.value=r.razorpay_payment_id;f.razorpay_signature.value=r.razorpay_signature;f.submit()}}).open();
+ </script>
+ {% elif demo and not shop.rzp_key %}<form method="post" action="/job/{{ job.id }}/demo-pay"><input type="hidden" name="csrf" value="{{ csrf }}"><button>DEMO payment (paisa nahi katega)</button></form>{% endif %}
+{% elif job.status in ('paid','printing') %}<p class="ok">Payment ho gaya. Print ho raha hai…</p><script>setTimeout(()=>location.reload(),4000)</script>
+{% elif job.status=='done' %}<p class="ok"><b>Print printer ko bhej diya gaya. Counter se le lein.</b></p>
+{% elif job.status=='failed' %}<p class="e">Print nahi hua. Ye screen dukandar ko dikhayein.</p>
+{% else %}<p class="e">Order expire ho gaya.</p>{% endif %}
+<a href="/s/{{ shop.id }}">Naya print</a></div>{% endblock %}

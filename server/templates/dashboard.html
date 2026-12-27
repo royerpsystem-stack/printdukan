@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block body %}
+<div class="c"><h2>{{ shop.name }}</h2>
+<p>Shop ID: <b>{{ shop.id }}</b><br>
+Printer: {% if online %}<span class="ok">Online – {{ shop.printer }}</span>{% else %}<span class="e">Offline</span>{% endif %}</p>
+<img src="/qr/{{ shop.id }}.png" style="width:100%" alt="QR">
+<small>{{ link }}<br>QR ko print karke counter par lagayein.</small>
+<p>PC program ka SETUP CODE (kisi ko na dein):<br><code style="word-break:break-all">{{ request.url_root.rstrip("/") }}|{{ shop.token }}</code><br><small>Test mode ka token: <code style="word-break:break-all">{{ shop.token }}</code></small></p></div>
+<div class="c"><h3>Settings</h3><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+Dukaan ka naam<input name="name" value="{{ shop.name }}">
+{% for p in papers %}<b>{{ p }}</b> (₹ per page)<br>
+B&amp;W<input name="rate_{{p}}_bw" inputmode="decimal" value="{{ '%.2f'|format(rates[p+'|bw']/100) if p+'|bw' in rates else '' }}">
+{% if shop.color %}Colour<input name="rate_{{p}}_color" inputmode="decimal" value="{{ '%.2f'|format(rates[p+'|color']/100) if p+'|color' in rates else '' }}">{% endif %}
+{% endfor %}
+Razorpay Key ID<input name="rzp_key" value="{{ shop.rzp_key }}">
+Razorpay Key Secret<input name="rzp_secret" type="password" placeholder="{{ 'save hai, badalna ho to likhein' if shop.rzp_secret else '' }}">
+<button>Save</button></form></div>
+<div class="c"><h3>Aakhri orders</h3>
+{% for j in jobs %}<p>{{ j.filename }}<br><small>{{ j.pages }} page × {{ j.copies }}, {{ j.paper }}, {{ j.mode }} · ₹{{ '%.2f'|format(j.amount/100) }} · <b>{{ j.status }}</b> {{ j.error }}</small></p>
+{% if j.status in ('failed','printing') %}<form method="post" action="/dashboard/retry/{{ j.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Dobara print</button></form>{% endif %}
+{% else %}<p>Abhi koi order nahi.</p>{% endfor %}</div>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Logout</button></form>
+{% endblock %}

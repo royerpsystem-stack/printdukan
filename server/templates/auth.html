@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<div class="c">
+<h2>{{ "Nayi dukaan jodein" if mode=="register" else "Dukandar login" }}</h2>
+<p class="e">{{ err }}</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if mode=="register" %}Dukaan ka naam<input name="name" required>Admin code<input name="code" type="password" required>
+{% else %}Shop ID<input name="shop" required>{% endif %}
+Password<input name="password" type="password" required>
+<button>Aage badhein</button></form>
+<a href="{{ '/login' if mode=='register' else '/register' }}">{{ 'Login' if mode=='register' else 'Nayi dukaan' }}</a>
+</div>{% endblock %}
